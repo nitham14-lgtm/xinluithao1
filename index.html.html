@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Anh xin lỗi Thảo</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #ffd6e8, #ffeef6);
+      overflow: hidden;
+    }
+    .container {
+      text-align: center;
+      background: white;
+      padding: 40px 50px;
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+    }
+    h1 {
+      font-size: 24px;
+      margin-bottom: 30px;
+    }
+    .buttons {
+      position: relative;
+      display: flex;
+      gap: 30px;
+      justify-content: center;
+    }
+    button {
+      font-size: 18px;
+      padding: 12px 30px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    #yesBtn {
+      background: #ff4d88;
+      color: white;
+    }
+    #noBtn {
+      background: #ccc;
+      color: #333;
+      position: relative;
+    }
+
+    /* Trang yay */
+    .yay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top, #1a0033, #000);
+      color: white;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .yay h2 {
+      font-size: 48px;
+      margin-bottom: 20px;
+      z-index: 2;
+    }
+
+    canvas {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container" id="main">
+    <h1>Anh xin lỗi Thảo, đừng giận anh nữa mà.<br>Mình quay lại với nhau nhé?</h1>
+    <div class="buttons">
+      <button id="yesBtn">Có</button>
+      <button id="noBtn">Không</button>
+    </div>
+  </div>
+
+  <div class="yay" id="yayScreen">
+    <h2>Yay!! I luv youuuu &lt;3</h2>
+    <canvas id="fireworks"></canvas>
+  </div>
+
+  <script>
+    const noBtn = document.getElementById('noBtn');
+    const yesBtn = document.getElementById('yesBtn');
+    const container = document.querySelector('.container');
+
+    noBtn.addEventListener('mousemove', () => {
+      const rect = container.getBoundingClientRect();
+      const maxX = rect.width / 2;
+      const maxY = rect.height / 2;
+      const x = (Math.random() - 0.5) * maxX;
+      const y = (Math.random() - 0.5) * maxY;
+      noBtn.style.transform = `translate(${x}px, ${y}px)`;
+    });
+
+    yesBtn.addEventListener('click', () => {
+      document.getElementById('main').style.display = 'none';
+      document.getElementById('yayScreen').style.display = 'flex';
+      startFireworks();
+    });
+
+    /* Fireworks */
+    const canvas = document.getElementById('fireworks');
+    const ctx = canvas.getContext('2d');
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const particles = [];
+
+    function spawnFirework() {
+      const x = Math.random() * canvas.width;
+      const y = Math.random() * canvas.height * 0.5;
+      const colors = ['#ff4d88', '#ffd700', '#00eaff', '#adff2f'];
+      for (let i = 0; i < 60; i++) {
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(i) * Math.random() * 4,
+          vy: Math.sin(i) * Math.random() * 4,
+          life: 100,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+    }
+
+    function update() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach((p, i) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.03;
+        p.life--;
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, 3, 3);
+        if (p.life <= 0) particles.splice(i, 1);
+      });
+      if (Math.random() < 0.05) spawnFirework();
+      requestAnimationFrame(update);
+    }
+
+    function startFireworks() {
+      update();
+    }
+  </script>
+</body>
+</html>
